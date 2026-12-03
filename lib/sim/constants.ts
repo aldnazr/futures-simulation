@@ -33,9 +33,9 @@ export const TREND_OPTIONS: ReadonlyArray<{
   label: string;
   tone: Tone;
 }> = [
-  { value: -0.05, label: "▼ Turun", tone: "negative" },
+  { value: -0.05, label: "Turun", tone: "negative" },
   { value: 0, label: "Acak", tone: "neutral" },
-  { value: 0.05, label: "▲ Naik", tone: "positive" },
+  { value: 0.05, label: "Naik", tone: "positive" },
 ];
 
 export const LEVERAGES = [1, 2, 3, 5, 10, 20, 25, 50, 75, 100, 125] as const;

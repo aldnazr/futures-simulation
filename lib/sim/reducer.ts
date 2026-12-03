@@ -13,11 +13,12 @@ import {
   applyPriceMove,
   calc,
   closePosition,
+  createInitialState,
   positionLog,
   settleAtPrice,
   shockLog,
 } from "./engine";
-import type { Direction, SimState, Tab } from "./types";
+import type { Direction, SimState } from "./types";
 
 export type SimAction =
   | { type: "tick"; randoms: number[] }
@@ -29,9 +30,9 @@ export type SimAction =
   | { type: "set-speed"; speed: number }
   | { type: "set-volatility"; volatility: number }
   | { type: "set-drift"; drift: number }
-  | { type: "set-tab"; tab: Tab }
   | { type: "open" }
-  | { type: "close"; reason: "manual" | "liquidation" };
+  | { type: "close"; reason: "manual" | "liquidation" }
+  | { type: "reset" };
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -148,14 +149,14 @@ export function simReducer(state: SimState, action: SimAction): SimState {
         ),
       };
 
-    case "set-tab":
-      return { ...state, tab: action.tab };
-
     case "open":
       return openPosition(state);
 
     case "close":
       return closePosition(state, action.reason);
+
+    case "reset":
+      return createInitialState();
 
     default:
       return state;

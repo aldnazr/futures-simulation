@@ -1,30 +1,77 @@
+import { cn } from "@/lib/cn";
 import { Section } from "./ui";
+
+const GROUPS = [
+  {
+    title: "Ukuran posisi",
+    rows: [
+      { label: "Nilai posisi (notional)", expr: "Margin × Leverage" },
+      { label: "Jumlah BTC", expr: "Notional ÷ Harga Entry" },
+    ],
+  },
+  {
+    title: "Profit dan loss",
+    rows: [
+      {
+        label: "PnL Long",
+        expr: "Jumlah BTC × (Harga Sekarang − Harga Entry)",
+      },
+      {
+        label: "PnL Short",
+        expr: "Jumlah BTC × (Harga Entry − Harga Sekarang)",
+      },
+      { label: "ROE", expr: "PnL ÷ Margin × 100%" },
+    ],
+  },
+  {
+    title: "Harga likuidasi (MMR 0,5%)",
+    rows: [
+      { label: "Long", expr: "Entry × (1 − 1/Leverage + 0,005)" },
+      { label: "Short", expr: "Entry × (1 + 1/Leverage − 0,005)" },
+    ],
+  },
+];
 
 export function FormulasSection() {
   return (
     <Section
-      title="Rumus yang Dipakai Simulator Ini"
-      description="Tidak ada angka sulap — semua hasil di atas dihitung dengan rumus standar futures perpetual berikut:"
+      index="04"
+      variant="compact"
+      title="Rumus yang dipakai simulator ini"
+      description="Semua hasil di terminal dihitung dengan rumus standar futures perpetual berikut."
     >
-      <pre className="overflow-x-auto rounded-card border border-hairline bg-surface-2 p-5 font-mono text-[13.5px] leading-relaxed text-ink-2">
-        <code>
-          <span className="text-ink-3">// Ukuran posisi</span>
-          {"\n"}
-          Nilai Posisi (Notional) = Margin × Leverage{"\n"}
-          Jumlah BTC = Notional ÷ Harga Entry{"\n\n"}
-          <span className="text-ink-3">// Profit / Loss</span>
-          {"\n"}
-          PnL LONG = Jumlah BTC × (Harga Sekarang − Harga Entry){"\n"}
-          PnL SHORT = Jumlah BTC × (Harga Entry − Harga Sekarang){"\n"}
-          ROE = PnL ÷ Margin × 100%{"\n\n"}
-          <span className="text-ink-3">
-            // Harga likuidasi (perkiraan, MMR 0,5%)
-          </span>
-          {"\n"}
-          LONG : Entry × (1 − 1/Leverage + 0,005){"\n"}
-          SHORT : Entry × (1 + 1/Leverage − 0,005)
-        </code>
-      </pre>
+      <div className="rounded-card border border-hairline bg-surface">
+        <div className="grid gap-x-10 gap-y-6 p-4 sm:p-5 md:grid-cols-2">
+          {GROUPS.map((group) => (
+            <div
+              key={group.title}
+              className={cn(
+                group.title.startsWith("Harga likuidasi") &&
+                  "md:col-span-2 md:max-w-2xl",
+              )}
+            >
+              <h3 className="text-xs font-semibold text-ink-3">
+                {group.title}
+              </h3>
+              <dl className="mt-2 space-y-2">
+                {group.rows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-baseline"
+                  >
+                    <dt className="text-[13px] text-ink-3">{row.label}</dt>
+                    <dd>
+                      <code className="inline-block rounded-md bg-surface-2 px-2 py-1 font-mono text-[12.5px] text-ink">
+                        {row.expr}
+                      </code>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </div>
     </Section>
   );
 }

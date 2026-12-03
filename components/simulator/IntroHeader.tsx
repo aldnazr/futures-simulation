@@ -1,21 +1,41 @@
+"use client";
+
+import { m } from "motion/react";
+import { ThemeToggle } from "./theme/ThemeToggle";
+
+const META = ["Sintetis", "Tanpa uang asli", "Data lokal"];
+
 export function IntroHeader() {
   return (
-    <header className="px-0.5 pt-2.5 pb-3.5">
-      <span className="inline-flex items-center gap-2 rounded-full border border-link/40 bg-link/10 px-3 py-1 text-micro font-bold text-link-deep">
-        <i className="block h-2 w-2 animate-pulse rounded-full bg-success" />
-        SIMULATOR EDUKASI • HARGA LIVE SIMULASI • TANPA UANG ASLI
-      </span>
-      <h1 className="mt-3 mb-1.5 text-display text-ink">
-        Simulasi Futures BTC —{" "}
+    <m.header
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24 }}
+    >
+      <div className="flex items-start justify-between gap-4 pt-2">
+        <span className="font-mono text-xs font-semibold text-ink-3">
+          futures/sim
+        </span>
+        <ThemeToggle />
+      </div>
+
+      <h1 className="mt-7 max-w-4xl text-display text-ink md:text-display-lg">
+        Simulasi Futures BTC:{" "}
         <span className="text-success">Long</span> vs{" "}
         <span className="text-error">Short</span>
       </h1>
-      <p className="max-w-3xl text-base leading-relaxed text-ink-3 sm:text-lead">
-        Chart di bawah bergerak naik-turun secara real-time seperti market
-        sungguhan. Buka posisi Long atau Short, lalu lihat profit / loss kamu
-        bergerak mengikuti chart — sampai kamu tutup posisi, atau harga
-        menyentuh likuidasi.
+
+      <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-3 sm:text-lead">
+        Chart di bawah bergerak naik-turun seperti market sungguhan. Buka posisi
+        Long atau Short, lalu lihat profit atau loss kamu bergerak mengikuti
+        chart, sampai kamu tutup posisi atau harga menyentuh likuidasi.
       </p>
-    </header>
+
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-ink-3">
+        {META.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </m.header>
   );
 }

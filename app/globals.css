@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --app-canvas: #ffffff;
   --app-canvas-soft: #fafafa;
@@ -28,13 +28,14 @@
   --app-link-bg-soft: #d3e5ff;
   --app-focus: #0070f3;
 
-  --app-error: #ee0000;
+  --app-error: #d10000;
   --app-error-soft: #f7d4d6;
-  --app-error-deep: #c50000;
-  --app-success: #099250;
+  --app-error-deep: #b00000;
+  --app-success: #067a46;
+  --app-success-deep: #045c34;
   --app-warning: #f5a623;
   --app-warning-soft: #ffefcf;
-  --app-warning-deep: #ab570a;
+  --app-warning-deep: #9a4c08;
   --app-violet: #7928ca;
   --app-violet-soft: #d8ccf1;
   --app-violet-deep: #4c2889;
@@ -108,6 +109,7 @@
   --color-error-soft: var(--app-error-soft);
   --color-error-deep: var(--app-error-deep);
   --color-success: var(--app-success);
+  --color-success-deep: var(--app-success-deep);
   --color-warning: var(--app-warning);
   --color-warning-soft: var(--app-warning-soft);
   --color-warning-deep: var(--app-warning-deep);
@@ -129,8 +131,8 @@
   --shadow-level-5: var(--app-shadow-level-5);
   --shadow-glass: var(--app-shadow-glass);
 
-  --radius-card: 1rem;
-  --radius-panel: 1.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1.25rem;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -166,8 +168,9 @@
   --text-micro--font-weight: 500;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
     --app-canvas: #0a0a0a;
     --app-canvas-soft: #171717;
     --app-canvas-soft-2: #1f1f1f;
@@ -197,6 +200,7 @@
     --app-error-soft: #ff555529;
     --app-error-deep: #ff7a7a;
     --app-success: #3dd68c;
+    --app-success-deep: #2bb673;
     --app-warning-soft: #f5a62329;
     --app-warning-deep: #f7b94c;
     --app-violet: #a07cff;
@@ -217,7 +221,6 @@
     --app-shadow-level-4: 0 2px 2px #0006, 0 8px 16px -4px #0006, 0 0 0 1px #ffffff0f;
     --app-shadow-level-5: 0 1px 1px #0006, 0 8px 16px -4px #0006, 0 24px 32px -8px #00000080, 0 0 0 1px #ffffff0f;
     --app-shadow-glass: 0 0 0 1px #ffffff14, inset 0 1px 0 #ffffff0f;
-  }
 }
 
 body {
@@ -243,6 +246,16 @@ body {
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--app-focus);
     outline-offset: 3px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
@@ -278,4 +291,18 @@ body {
 
 @utility scrim-bottom {
   background-image: var(--scrim-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-surface {
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

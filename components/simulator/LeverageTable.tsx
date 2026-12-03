@@ -2,76 +2,99 @@ import { cn } from "@/lib/cn";
 import { LEVERAGES, MMR } from "@/lib/sim/constants";
 import { fmtPlainPct, fmtUSD } from "@/lib/sim/format";
 import type { SimContext } from "@/lib/sim/types";
-import { Section } from "./ui";
+import { Section, Status } from "./ui";
 
 type LeverageTableProps = {
   context: SimContext;
 };
 
-function leverageRisk(leverage: number): string {
-  if (leverage <= 3) return "Rendah";
-  if (leverage <= 10) return "Sedang";
-  if (leverage <= 25) return "Tinggi";
-  if (leverage <= 50) return "Sangat Tinggi";
-  return "Ekstrem";
+function leverageRisk(leverage: number): { label: string; tone: string } {
+  if (leverage <= 3) return { label: "Rendah", tone: "text-success" };
+  if (leverage <= 10) return { label: "Sedang", tone: "text-ink" };
+  if (leverage <= 25) return { label: "Tinggi", tone: "text-warning-deep" };
+  if (leverage <= 50)
+    return { label: "Sangat tinggi", tone: "text-error" };
+  return { label: "Ekstrem", tone: "text-error" };
 }
 
 export function LeverageTable({ context }: LeverageTableProps) {
   return (
     <Section
-      title="Tabel Leverage: Seberapa Cepat Kamu Bisa Kena Likuidasi?"
-      description="Ini tabel terpenting di halaman ini. Semakin besar leverage, semakin kecil gerakan harga yang dibutuhkan untuk menghabiskan margin kamu. Dihitung dari posisi / pengaturan kamu saat ini."
+      index="02"
+      variant="split"
+      title="Seberapa cepat kamu bisa kena likuidasi?"
+      description="Semakin besar leverage, semakin kecil gerakan harga yang dibutuhkan untuk menghabiskan margin kamu. Semua angka dihitung dari pengaturan kamu saat ini."
     >
-      <div className="overflow-x-auto rounded-card border border-hairline bg-surface">
-        <table className="min-w-[560px] border-collapse text-sm">
+      <div className="hidden overflow-hidden rounded-card border border-hairline bg-surface md:block">
+        <table className="w-full border-collapse text-sm">
+          <caption className="sr-only">
+            Dampak leverage terhadap nilai posisi, jarak likuidasi, ROE, dan
+            level risiko.
+          </caption>
           <thead className="bg-surface-2 text-ink-3">
             <tr>
-              <th className="border-b border-hairline px-3.5 py-2.5 text-left text-xs font-semibold uppercase tracking-wide">
+              <th scope="col" className="px-3 py-2.5 text-left text-xs font-semibold">
                 Leverage
               </th>
-              <th className="border-b border-hairline px-3.5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">
-                Nilai Posisi
+              <th scope="col" className="px-3 py-2.5 text-right text-xs font-semibold">
+                Nilai posisi
               </th>
-              <th className="border-b border-hairline px-3.5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">
-                Gerak Harga = Likuidasi*
+              <th scope="col" className="px-3 py-2.5 text-right text-xs font-semibold">
+                Gerak harga = likuidasi
               </th>
-              <th className="border-b border-hairline px-3.5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">
-                Naik/Turun 1% = ROE
+              <th scope="col" className="px-3 py-2.5 text-right text-xs font-semibold">
+                Gerak 1% = ROE
               </th>
-              <th className="border-b border-hairline px-3.5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">
-                Naik/Turun 5% = ROE
+              <th scope="col" className="px-3 py-2.5 text-right text-xs font-semibold">
+                Gerak 5% = ROE
               </th>
-              <th className="border-b border-hairline px-3.5 py-2.5 text-right text-xs font-semibold uppercase tracking-wide">
-                Level Risiko
+              <th scope="col" className="px-3 py-2.5 text-right text-xs font-semibold">
+                Level risiko
               </th>
             </tr>
           </thead>
-          <tbody className="[&>tr:last-child>td]:border-b-0">
+          <tbody>
             {LEVERAGES.map((leverage) => {
               const selected = leverage === context.leverage;
+              const risk = leverageRisk(leverage);
 
               return (
                 <tr
                   key={leverage}
-                  className={cn(selected && "bg-link/10 font-semibold")}
+                  aria-current={selected ? "true" : undefined}
+                  className={cn(
+                    "border-t border-hairline",
+                    selected && "bg-link/8",
+                  )}
                 >
-                  <td className="whitespace-nowrap border-b border-hairline px-3.5 py-2.5 text-left font-sans font-semibold text-ink">
-                    {leverage}x{selected ? " ← kamu" : ""}
-                  </td>
-                  <td className="whitespace-nowrap border-b border-hairline px-3.5 py-2.5 text-right font-mono tabular-nums text-ink">
+                  <th
+                    scope="row"
+                    className="whitespace-nowrap px-3 py-2.5 text-left font-semibold text-ink"
+                  >
+                    <span className="mr-2 inline-flex items-center gap-2">
+                      {leverage}x
+                      {selected ? <Status tone="neutral">Aktif</Status> : null}
+                    </span>
+                  </th>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-ink">
                     {fmtUSD(context.margin * leverage)}
                   </td>
-                  <td className="whitespace-nowrap border-b border-hairline px-3.5 py-2.5 text-right font-mono tabular-nums text-ink">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-ink">
                     ±{fmtPlainPct((1 / leverage - MMR) * 100)}
                   </td>
-                  <td className="whitespace-nowrap border-b border-hairline px-3.5 py-2.5 text-right font-mono tabular-nums text-ink">
-                    {leverage * 1}%
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-ink">
+                    {leverage}%
                   </td>
-                  <td className="whitespace-nowrap border-b border-hairline px-3.5 py-2.5 text-right font-mono tabular-nums text-ink">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-ink">
                     {leverage * 5}%
                   </td>
-                  <td className="whitespace-nowrap border-b border-hairline px-3.5 py-2.5 text-right font-sans font-bold text-ink">
-                    {leverageRisk(leverage)}
+                  <td
+                    className={cn(
+                      "whitespace-nowrap px-3 py-2.5 text-right font-semibold",
+                      risk.tone,
+                    )}
+                  >
+                    {risk.label}
                   </td>
                 </tr>
               );
@@ -79,10 +102,68 @@ export function LeverageTable({ context }: LeverageTableProps) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[12.5px] text-ink-3">
-        *Perkiraan dengan maintenance margin 0,5%. Angka pasti tiap bursa
-        (Binance, Bybit, OKX, dll.) sedikit berbeda tergantung tier posisi. Baris
-        yang disorot = leverage yang sedang kamu pilih.
+
+      <div className="space-y-2 md:hidden">
+        {LEVERAGES.map((leverage) => {
+          const selected = leverage === context.leverage;
+          const risk = leverageRisk(leverage);
+
+          return (
+            <div
+              key={leverage}
+              aria-current={selected ? "true" : undefined}
+              className={cn(
+                "rounded-card border border-hairline bg-surface p-3",
+                selected && "border-link/50 bg-link/8",
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-sm font-semibold text-ink">
+                  {leverage}x
+                </span>
+                {selected ? <Status tone="neutral">Aktif</Status> : null}
+              </div>
+              <dl className="mt-2 grid gap-1 text-xs">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-3">Nilai posisi</dt>
+                  <dd className="font-mono tabular-nums text-ink">
+                    {fmtUSD(context.margin * leverage)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-3">Gerak harga = likuidasi</dt>
+                  <dd className="font-mono tabular-nums text-ink">
+                    ±{fmtPlainPct((1 / leverage - MMR) * 100)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-3">Gerak 1% = ROE</dt>
+                  <dd className="font-mono tabular-nums text-ink">
+                    {leverage}%
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-3">Gerak 5% = ROE</dt>
+                  <dd className="font-mono tabular-nums text-ink">
+                    {leverage * 5}%
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-3">Level risiko</dt>
+                  <dd className={cn("font-semibold", risk.tone)}>
+                    {risk.label}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
+        Perkiraan dengan maintenance margin 0,5%. Angka pasti tiap bursa
+        (Binance, Bybit, OKX, dan lainnya) sedikit berbeda tergantung tier
+        posisi. Baris yang disorot adalah leverage yang sedang kamu pilih.
       </p>
     </Section>
   );

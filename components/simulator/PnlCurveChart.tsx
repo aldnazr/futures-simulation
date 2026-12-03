@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { drawPnlCurve } from "@/lib/sim/chart";
+import { fmtUSD } from "@/lib/sim/format";
 import { useChartPalette } from "@/lib/sim/useChartPalette";
 import type { CalcResult, SimContext } from "@/lib/sim/types";
 
@@ -35,12 +36,18 @@ export function PnlCurveChart({
     return () => observer.disconnect();
   }, [context, result, price, palette]);
 
+  const label = `Kurva PnL ${context.dir === "long" ? "Long" : "Short"} ${context.leverage}x. Entry ${fmtUSD(context.entry)}, likuidasi ${fmtUSD(result.liq)}, harga live ${fmtUSD(price)}.`;
+  const summary = `Pada harga live ${fmtUSD(price)}, PnL ${fmtUSD(result.pnl)} dan ROE ${result.roe.toFixed(2)} persen.`;
+
   return (
-    <canvas
-      ref={canvasRef}
-      role="img"
-      aria-label="Grafik kurva profit dan loss"
-      className="block h-[240px] w-full"
-    />
+    <figure>
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label={label}
+        className="block h-[240px] w-full"
+      />
+      <figcaption className="sr-only">{summary}</figcaption>
+    </figure>
   );
 }

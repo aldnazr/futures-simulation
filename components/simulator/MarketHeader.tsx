@@ -1,5 +1,8 @@
+"use client";
+
 import { cn } from "@/lib/cn";
 import { fmtPct, fmtSign, fmtUSD } from "@/lib/sim/format";
+import { TickerValue } from "./ui";
 
 type MarketHeaderProps = {
   price: number;
@@ -14,40 +17,49 @@ export function MarketHeader({ price, open, hi, lo }: MarketHeaderProps) {
   const positive = change >= 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-warning-deep text-2xl font-black leading-none text-canvas">
-        ₿
-      </div>
-      <div>
-        <div className="text-lg font-extrabold leading-tight text-ink">
-          BTC{" "}
-          <span className="text-sm font-semibold text-ink-3">/ USD</span>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <div className="flex items-baseline gap-2">
+          <span className="text-lg font-semibold leading-tight text-ink">
+            BTC
+          </span>
+          <span className="font-mono text-sm font-medium text-ink-3">
+            / USD
+          </span>
+          <span className="text-xs text-ink-3">Perpetual sintetis</span>
         </div>
-        <div className="text-xs text-ink-3">Bitcoin Perpetual • Simulasi</div>
-      </div>
-      <div>
-        <div className="font-mono text-title leading-tight font-extrabold tabular-nums text-ink">
-          {fmtUSD(price, 0)}
+
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <TickerValue
+            value={fmtUSD(price, 0)}
+            srLabel={`Harga terakhir ${fmtUSD(price, 0)}`}
+            className="font-mono text-title font-bold leading-tight text-ink"
+          />
+          <span
+            className={cn(
+              "font-mono text-[13px] font-semibold tabular-nums",
+              positive ? "text-success" : "text-error",
+            )}
+          >
+            {positive ? "▲" : "▼"} {fmtSign(change, 0)} ({fmtPct(changePct)})
+          </span>
         </div>
-        <span
-          className={cn(
-            "inline-block rounded-lg px-2 py-0.5 font-mono text-[13.5px] font-bold tabular-nums",
-            positive
-              ? "bg-success/15 text-success"
-              : "bg-error/15 text-error",
-          )}
-        >
-          {positive ? "▲ " : "▼ "}
-          {fmtSign(change, 0)} ({fmtPct(changePct)})
-        </span>
       </div>
-      <div className="ml-auto hidden text-right text-xs leading-normal text-ink-3 sm:block">
-        Tertinggi sesi{" "}
-        <b className="font-mono font-bold text-ink">{fmtUSD(hi, 0)}</b>
-        <br />
-        Terendah sesi{" "}
-        <b className="font-mono font-bold text-ink">{fmtUSD(lo, 0)}</b>
-      </div>
+
+      <dl className="flex flex-wrap gap-x-6 gap-y-2">
+        <div>
+          <dt className="text-[11px] text-ink-3">Tertinggi sesi</dt>
+          <dd className="font-mono text-xs font-semibold tabular-nums text-ink">
+            {fmtUSD(hi, 0)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] text-ink-3">Terendah sesi</dt>
+          <dd className="font-mono text-xs font-semibold tabular-nums text-ink">
+            {fmtUSD(lo, 0)}
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }

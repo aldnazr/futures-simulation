@@ -88,7 +88,6 @@ export function createInitialState(): SimState {
     drift: 0,
     position: null,
     justLiquidated: false,
-    tab: "market",
     logs: [],
     banner: null,
     nextLogId: 1,
@@ -157,14 +156,14 @@ export function liqRoomPct(
 
 export function riskLabel(room: number, liquidated: boolean): string {
   if (liquidated) {
-    return "TERLIKUIDASI ⛔";
+    return "Terlikuidasi";
   }
 
   if (room < RISK_DANGER_ROOM) {
-    return `BERBAHAYA — ruang ke likuidasi tersisa ${room.toFixed(0)}%`;
+    return `Berbahaya, ruang ke likuidasi tersisa ${room.toFixed(0)}%`;
   }
 
-  return `Aman — ruang ke likuidasi tersisa ${room.toFixed(0)}%`;
+  return `Aman, ruang ke likuidasi tersisa ${room.toFixed(0)}%`;
 }
 
 export function makeOrderBook(price: number, tick: number): OrderBookData {
@@ -315,7 +314,7 @@ export function closePosition(
         ? {
             tone: "lose",
             title: "TERLIKUIDASI",
-            detail: `Harga menyentuh ${fmtUSD(position.liq)} — posisi ${dirLabel} ${position.leverage}x ditutup paksa dan margin ${fmtUSD(position.margin, 0)} hangus. Saldo virtual: ${fmtUSD(balance, 0)}. Coba leverage lebih kecil, lalu buka posisi baru.`,
+            detail: `Harga menyentuh ${fmtUSD(position.liq)}. Posisi ${dirLabel} ${position.leverage}x ditutup paksa dan margin ${fmtUSD(position.margin, 0)} hangus. Saldo virtual: ${fmtUSD(balance, 0)}. Coba leverage lebih kecil, lalu buka posisi baru.`,
           }
         : {
             tone: net >= 0 ? "win" : "lose",

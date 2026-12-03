@@ -26,9 +26,15 @@ function readPalette(): ChartPalette {
 
 function subscribe(onStoreChange: () => void): () => void {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", onStoreChange);
+  const onThemeChange = () => onStoreChange();
 
-  return () => media.removeEventListener("change", onStoreChange);
+  media.addEventListener("change", onThemeChange);
+  window.addEventListener("futures-theme-change", onThemeChange);
+
+  return () => {
+    media.removeEventListener("change", onThemeChange);
+    window.removeEventListener("futures-theme-change", onThemeChange);
+  };
 }
 
 function getSnapshot(): ChartPalette {
@@ -36,9 +42,13 @@ function getSnapshot(): ChartPalette {
     return FALLBACK_CHART_PALETTE;
   }
 
-  const theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  const rootTheme = document.documentElement.dataset.theme;
+  const theme =
+    rootTheme === "dark" || rootTheme === "light"
+      ? rootTheme
+      : window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
 
   if (theme !== cachedTheme) {
     cachedTheme = theme;

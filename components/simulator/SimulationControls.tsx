@@ -10,7 +10,7 @@ import {
 } from "@/lib/sim/constants";
 import { fmtPlainPct } from "@/lib/sim/format";
 import type { SimActions } from "@/lib/sim/types";
-import { SegmentedControl } from "./ui";
+import { Button, IconButton, SegmentedControl } from "./ui";
 
 type SimulationControlsProps = {
   playing: boolean;
@@ -25,6 +25,35 @@ const SPEED_OPTIONS = SPEEDS.map((speed) => ({
   label: `${speed}x`,
 }));
 
+function PlayIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M5 3.2v9.6L12.5 8 5 3.2Z" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <rect x="4" y="3" width="2.75" height="10" rx="0.5" />
+      <rect x="9.25" y="3" width="2.75" height="10" rx="0.5" />
+    </svg>
+  );
+}
+
 export function SimulationControls({
   playing,
   speed,
@@ -36,14 +65,13 @@ export function SimulationControls({
 
   return (
     <>
-      <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-hairline px-0.5 pt-2.5 pb-2">
-        <button
-          type="button"
+      <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-hairline px-0.5 pb-2 pt-2.5">
+        <IconButton
+          label={playing ? "Jeda simulasi" : "Putar simulasi"}
           onClick={() => actions.setPlaying(!playing)}
-          className="min-h-9 rounded-[10px] border border-hairline-strong bg-surface-soft px-3.5 py-1.5 text-sm font-extrabold text-ink hover:border-link"
         >
-          {playing ? "❚❚ Jeda" : "▶ Putar"}
-        </button>
+          {playing ? <PauseIcon /> : <PlayIcon />}
+        </IconButton>
 
         <SegmentedControl
           label="Kecepatan simulasi"
@@ -68,31 +96,32 @@ export function SimulationControls({
             max={MAX_VOLATILITY}
             step={VOLATILITY_STEP}
             value={volatility}
+            aria-valuetext={fmtPlainPct(volatility)}
             onChange={(event) =>
               actions.setVolatility(Number.parseFloat(event.target.value))
             }
-            className="h-9 w-28 cursor-pointer accent-link"
+            className="h-11 w-28 cursor-pointer accent-link"
           />
           <output
             htmlFor={volatilityId}
-            className="rounded-full bg-surface-3 px-2 py-0.5 font-mono text-[12.5px] font-extrabold tabular-nums text-ink"
+            className="rounded-md bg-surface-3 px-2 py-0.5 font-mono text-[12px] font-semibold tabular-nums text-ink"
           >
             {fmtPlainPct(volatility)}
           </output>
         </div>
 
-        <button
-          type="button"
-          onClick={actions.shock}
-          className="min-h-9 rounded-[10px] border border-warning/50 bg-warning-soft px-3.5 py-1.5 text-sm font-extrabold text-warning-deep"
-        >
-          Lonjakan Harga ±
-        </button>
+        <Button variant="secondary" size="sm" onClick={actions.shock}>
+          Lonjakan 2% sampai 6%
+        </Button>
+
+        <Button variant="ghost" size="sm" onClick={actions.reset}>
+          Reset sesi
+        </Button>
       </div>
-      <p className="mt-0.5 mb-1 px-0.5 text-xs text-ink-3">
-        Atur tren &amp; volatilitas untuk mensimulasikan kondisi market: naik,
-        turun, atau liar. Tombol lonjakan menggerakkan harga ±2–6% seketika —
-        cara tercepat melihat likuidasi terjadi.
+      <p className="mb-1 mt-0.5 px-0.5 text-xs leading-relaxed text-ink-3">
+        Atur tren dan volatilitas untuk mensimulasikan kondisi market: naik,
+        turun, atau liar. Tombol lonjakan menggerakkan harga 2% sampai 6%
+        seketika, cara tercepat melihat likuidasi terjadi.
       </p>
     </>
   );

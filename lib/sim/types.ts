@@ -1,5 +1,4 @@
 export type Direction = "long" | "short";
-export type Tab = "market" | "limit";
 export type Tone = "neutral" | "positive" | "negative";
 
 export type HistPoint = { price: number; minute: number };
@@ -63,7 +62,6 @@ export type SimState = {
   drift: number;
   position: Position | null;
   justLiquidated: boolean;
-  tab: Tab;
   logs: LogEntry[];
   banner: Banner | null;
   nextLogId: number;
@@ -85,8 +83,8 @@ export type SimActions = {
   setSpeed: (speed: number) => void;
   setVolatility: (volatility: number) => void;
   setDrift: (drift: number) => void;
-  setTab: (tab: Tab) => void;
   open: () => void;
   close: () => void;
   shock: () => void;
+  reset: () => void;
 };

@@ -94,7 +94,6 @@ export function useSimulator() {
       setVolatility: (volatility) =>
         dispatch({ type: "set-volatility", volatility }),
       setDrift: (drift) => dispatch({ type: "set-drift", drift }),
-      setTab: (tab) => dispatch({ type: "set-tab", tab }),
       open: () => dispatch({ type: "open" }),
       close: () => dispatch({ type: "close", reason: "manual" }),
       shock: () => {
@@ -103,6 +102,7 @@ export function useSimulator() {
         const sign = Math.random() < 0.5 ? -1 : 1;
         dispatch({ type: "shock", magnitude, sign });
       },
+      reset: () => dispatch({ type: "reset" }),
     }),
     [],
   );

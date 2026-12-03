@@ -27,8 +27,8 @@ export const FALLBACK_CHART_PALETTE: ChartPalette = {
   ink2: "#4d4d4d",
   ink3: "#6b6b6b",
   link: "#0070f3",
-  success: "#099250",
-  error: "#ee0000",
+  success: "#067a46",
+  error: "#d10000",
 };
 
 const MONO_FONT = "11px ui-monospace, Menlo, Consolas, monospace";
