@@ -1,26 +1,281 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+
+  --app-canvas: #ffffff;
+  --app-canvas-soft: #fafafa;
+  --app-canvas-soft-2: #f5f5f5;
+  --app-canvas-band: #fafafa;
+  --app-surface: #ffffff;
+  --app-surface-soft: #fafafa;
+  --app-surface-2: #f5f5f5;
+  --app-surface-3: #ebebeb;
+
+  --app-ink: #171717;
+  --app-ink-2: #4d4d4d;
+  /* Sumber #888888 hanya 3.54:1 di atas putih (gagal AA); diganti agar lolos 4.5:1. */
+  --app-ink-3: #6b6b6b;
+  --app-ink-4: #a1a1a1;
+
+  --app-hairline: #ebebeb;
+  --app-hairline-strong: #a1a1a1;
+  --app-primary: #171717;
+  --app-on-primary: #ffffff;
+
+  --app-link: #0070f3;
+  --app-link-deep: #0761d1;
+  --app-link-bg-soft: #d3e5ff;
+  --app-focus: #0070f3;
+
+  --app-error: #ee0000;
+  --app-error-soft: #f7d4d6;
+  --app-error-deep: #c50000;
+  --app-success: #099250;
+  --app-warning: #f5a623;
+  --app-warning-soft: #ffefcf;
+  --app-warning-deep: #ab570a;
+  --app-violet: #7928ca;
+  --app-violet-soft: #d8ccf1;
+  --app-violet-deep: #4c2889;
+  --app-cyan: #50e3c2;
+  --app-cyan-soft: #aaffec;
+  --app-cyan-deep: #29bc9b;
+  --app-highlight-pink: #ff0080;
+  --app-highlight-magenta: #eb367f;
+
+  --app-glass-bg: #ffffff99;
+  --app-glass-border: #1717170f;
+  --app-selection-bg: #171717;
+  --app-selection-fg: #f2f2f2;
+
+  --app-shadow-level-1: 0 0 0 1px #17171714;
+  --app-shadow-level-2: 0 1px 1px #00000005, 0 2px 2px #0000000a, 0 0 0 1px #17171714;
+  --app-shadow-level-3: 0 2px 2px #0000000a, 0 8px 8px -8px #0000000a, 0 0 0 1px #17171714;
+  --app-shadow-level-4: 0 2px 2px #0000000a, 0 8px 16px -4px #0000000a, 0 0 0 1px #17171714;
+  --app-shadow-level-5: 0 1px 1px #00000005, 0 8px 16px -4px #0000000a, 0 24px 32px -8px #0000000f, 0 0 0 1px #17171714;
+  /* usulan: glass di light belum terukur di sumber */
+  --app-shadow-glass: 0 0 0 1px #1717170f, inset 0 1px 0 #ffffffcc;
+
+  /* Sama di kedua tema */
+  --duration-hover: 240ms;
+  --duration-slow: 400ms;
+  --header-h: 4rem;
+  --section-y: 4rem;
+  --container-page: 80rem;
+  --gutter: 1.5rem;
+
+  /* Elemen di atas gambar/video selalu gelap, jadi tidak ikut tema */
+  --media-border: #ffffff1a;
+  --media-border-strong: #ffffff26;
+  --media-text-muted: #ffffff80;
+
+  --glow-blue: radial-gradient(circle, #007cf0 0%, transparent 70%);
+  --glow-pink: radial-gradient(circle, #ff0080 0%, transparent 70%);
+  --gradient-cool: linear-gradient(135deg, #007cf0, #00dfd8);
+  --gradient-vivid: linear-gradient(135deg, #7928ca, #ff0080);
+  --gradient-warm: linear-gradient(135deg, #ff4d4d, #f9cb28);
+  --scrim-bottom: linear-gradient(to top, rgb(0 0 0 / 0.4), transparent 50%);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Fallback di dalam var() supaya font tetap jalan kalau Satoshi tidak dipasang */
+  --font-sans: var(--font-plus-jakarta, "Plus Jakarta Sans"), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-satoshi, var(--font-plus-jakarta, "Plus Jakarta Sans")), system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+  --color-canvas: var(--app-canvas);
+  --color-canvas-soft: var(--app-canvas-soft);
+  --color-canvas-soft-2: var(--app-canvas-soft-2);
+  --color-canvas-band: var(--app-canvas-band);
+  --color-surface: var(--app-surface);
+  --color-surface-soft: var(--app-surface-soft);
+  --color-surface-2: var(--app-surface-2);
+  --color-surface-3: var(--app-surface-3);
+  --color-ink: var(--app-ink);
+  --color-ink-2: var(--app-ink-2);
+  --color-ink-3: var(--app-ink-3);
+  --color-ink-4: var(--app-ink-4);
+  --color-hairline: var(--app-hairline);
+  --color-hairline-strong: var(--app-hairline-strong);
+  --color-primary: var(--app-primary);
+  --color-on-primary: var(--app-on-primary);
+  --color-link: var(--app-link);
+  --color-link-deep: var(--app-link-deep);
+  --color-link-bg-soft: var(--app-link-bg-soft);
+  --color-focus: var(--app-focus);
+  --color-error: var(--app-error);
+  --color-error-soft: var(--app-error-soft);
+  --color-error-deep: var(--app-error-deep);
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-warning-soft: var(--app-warning-soft);
+  --color-warning-deep: var(--app-warning-deep);
+  --color-violet: var(--app-violet);
+  --color-violet-soft: var(--app-violet-soft);
+  --color-violet-deep: var(--app-violet-deep);
+  --color-cyan: var(--app-cyan);
+  --color-cyan-soft: var(--app-cyan-soft);
+  --color-cyan-deep: var(--app-cyan-deep);
+  --color-highlight-pink: var(--app-highlight-pink);
+  --color-highlight-magenta: var(--app-highlight-magenta);
+  --color-glass: var(--app-glass-bg);
+  --color-glass-border: var(--app-glass-border);
+
+  --shadow-level-1: var(--app-shadow-level-1);
+  --shadow-level-2: var(--app-shadow-level-2);
+  --shadow-level-3: var(--app-shadow-level-3);
+  --shadow-level-4: var(--app-shadow-level-4);
+  --shadow-level-5: var(--app-shadow-level-5);
+  --shadow-glass: var(--app-shadow-glass);
+
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Skala tipografi: terukur di viewport 450px. Varian -lg adalah usulan untuk >= md. */
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 700;
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.045em;
+  --text-display-lg--font-weight: 700;
+
+  --text-headline: 2rem;
+  --text-headline--line-height: 2.375rem;
+  --text-headline--letter-spacing: -0.03em;
+  --text-headline--font-weight: 700;
+  --text-headline-lg: 2.5rem;
+  --text-headline-lg--line-height: 1.1;
+  --text-headline-lg--letter-spacing: -0.03em;
+  --text-headline-lg--font-weight: 700;
+
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--letter-spacing: -0.04em;
+  --text-title--font-weight: 600;
+
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 1;
+  --text-micro--font-weight: 500;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --app-canvas: #0a0a0a;
+    --app-canvas-soft: #171717;
+    --app-canvas-soft-2: #1f1f1f;
+    --app-canvas-band: #0f0f0f;
+    --app-surface: #171717;
+    --app-surface-soft: #1a1a1a;
+    --app-surface-2: #1f1f1f;
+    --app-surface-3: #262626;
+
+    --app-ink: #fafafa;
+    --app-ink-2: #d4d4d4;
+    --app-ink-3: #a3a3a3;
+    /* 4.0:1 di atas canvas: hanya untuk teks besar, ikon, atau elemen disabled. */
+    --app-ink-4: #707070;
+
+    --app-hairline: #262626;
+    --app-hairline-strong: #525252;
+    --app-primary: #fafafa;
+    --app-on-primary: #0a0a0a;
+
+    --app-link: #3291ff;
+    --app-link-deep: #0070f3;
+    --app-link-bg-soft: #3291ff2e;
+    --app-focus: #3291ff;
+
+    --app-error: #ff5555;
+    --app-error-soft: #ff555529;
+    --app-error-deep: #ff7a7a;
+    --app-success: #3dd68c;
+    --app-warning-soft: #f5a62329;
+    --app-warning-deep: #f7b94c;
+    --app-violet: #a07cff;
+    --app-violet-soft: #a07cff2e;
+    --app-violet-deep: #c4acff;
+    --app-cyan-soft: #50e3c22e;
+    --app-cyan-deep: #7defd0;
+    --app-highlight-magenta: #ff5da2;
+
+    --app-glass-bg: #17171799;
+    --app-glass-border: #ffffff14;
+    --app-selection-bg: #fafafa;
+    --app-selection-fg: #0a0a0a;
+
+    --app-shadow-level-1: 0 0 0 1px #ffffff14;
+    --app-shadow-level-2: 0 1px 1px #0006, 0 2px 2px #0000004d, 0 0 0 1px #ffffff0f;
+    --app-shadow-level-3: 0 2px 2px #0006, 0 8px 8px -8px #0006, 0 0 0 1px #ffffff0f;
+    --app-shadow-level-4: 0 2px 2px #0006, 0 8px 16px -4px #0006, 0 0 0 1px #ffffff0f;
+    --app-shadow-level-5: 0 1px 1px #0006, 0 8px 16px -4px #0006, 0 24px 32px -8px #00000080, 0 0 0 1px #ffffff0f;
+    --app-shadow-glass: 0 0 0 1px #ffffff14, inset 0 1px 0 #ffffff0f;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--app-canvas);
+  color: var(--app-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: var(--app-selection-bg);
+    color: var(--app-selection-fg);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--app-focus);
+    outline-offset: 3px;
+  }
+}
+
+@utility glass {
+  background-color: var(--app-glass-bg);
+  border: 1px solid var(--app-glass-border);
+  box-shadow: var(--app-shadow-glass);
+  backdrop-filter: blur(8px);
+}
+
+/* Hanya properti non-spasial. Kalau menambah translate/scale, bungkus dengan
+   @media (prefers-reduced-motion: no-preference). */
+@utility transition-surface {
+  transition-property: box-shadow, border-color;
+  transition-duration: var(--duration-hover);
+  transition-timing-function: var(--ease-out-strong);
+}
+
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility glow-blue {
+  background-image: var(--glow-blue);
+}
+
+@utility glow-pink {
+  background-image: var(--glow-pink);
+}
+
+@utility scrim-bottom {
+  background-image: var(--scrim-bottom);
 }
