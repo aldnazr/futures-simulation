@@ -65,7 +65,7 @@ export function SimulationControls({
 
   return (
     <>
-      <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-hairline px-0.5 pb-2 pt-2.5">
+      <div className="mt-4 flex flex-col items-stretch gap-4 border-t border-hairline px-0.5 pb-2 pt-2.5 sm:flex-row sm:flex-wrap sm:items-center">
         <IconButton
           label={playing ? "Jeda simulasi" : "Putar simulasi"}
           onClick={() => actions.setPlaying(!playing)}
@@ -78,6 +78,7 @@ export function SimulationControls({
           value={speed}
           options={SPEED_OPTIONS}
           onChange={actions.setSpeed}
+          className="[&>button]:flex-1 sm:[&>button]:flex-initial"
         />
 
         <SegmentedControl
@@ -85,6 +86,7 @@ export function SimulationControls({
           value={drift}
           options={TREND_OPTIONS}
           onChange={actions.setDrift}
+          className="[&>button]:flex-1 sm:[&>button]:flex-initial"
         />
 
         <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink-3">
@@ -100,7 +102,7 @@ export function SimulationControls({
             onChange={(event) =>
               actions.setVolatility(Number.parseFloat(event.target.value))
             }
-            className="h-11 w-28 cursor-pointer accent-link"
+            className="h-11 min-w-0 flex-1 cursor-pointer accent-link sm:w-28 sm:flex-none"
           />
           <output
             htmlFor={volatilityId}

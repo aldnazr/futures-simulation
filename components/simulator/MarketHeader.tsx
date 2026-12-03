@@ -46,7 +46,7 @@ export function MarketHeader({ price, open, hi, lo }: MarketHeaderProps) {
         </div>
       </div>
 
-      <dl className="flex flex-wrap gap-x-6 gap-y-2">
+      <dl className="flex flex-row gap-x-6 gap-y-2">
         <div>
           <dt className="text-[11px] text-ink-3">Tertinggi sesi</dt>
           <dd className="font-mono text-xs font-semibold tabular-nums text-ink">
