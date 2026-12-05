@@ -10,6 +10,7 @@ import { LiquidationTable } from "./LiquidationTable";
 
 export function CalculatorPage() {
   const {
+    form,
     state,
     actions,
     marginUSD,
@@ -30,6 +31,7 @@ export function CalculatorPage() {
           <main>
             <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
               <CalculatorControls
+                form={form}
                 state={state}
                 actions={actions}
                 marginUSD={marginUSD}

@@ -1,18 +1,11 @@
 import { LEVERAGES, MMR } from "@/lib/sim/constants";
 import { calc } from "@/lib/sim/engine";
 import type { Direction, Tone } from "@/lib/sim/types";
+import type { CalculatorFormValues } from "./schema";
 
 export type MarginCurrency = "USD" | "IDR";
 
-export type CalculatorState = {
-  dir: Direction;
-  entry: number;
-  margin: number;
-  currency: MarginCurrency;
-  rate: number;
-  leverage: number;
-  mark: number;
-};
+export type CalculatorState = CalculatorFormValues;
 
 export type RiskLevel = "safe" | "warn" | "danger";
 

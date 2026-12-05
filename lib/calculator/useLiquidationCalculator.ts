@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, type UseFormReturn } from "react-hook-form";
 import {
   DEFAULT_LEVERAGE,
   DEFAULT_MARGIN,
@@ -20,8 +21,12 @@ import {
   type MarginCurrency,
   type RiskMeta,
 } from "./model";
+import {
+  calculatorSchema,
+  type CalculatorFormValues,
+} from "./schema";
 
-const INITIAL_STATE: CalculatorState = {
+const INITIAL_STATE: CalculatorFormValues = {
   dir: "long",
   entry: INITIAL_PRICE,
   margin: DEFAULT_MARGIN,
@@ -33,16 +38,15 @@ const INITIAL_STATE: CalculatorState = {
 
 export type CalculatorActions = {
   setDir: (dir: Direction) => void;
-  setEntry: (entry: number) => void;
   setMargin: (margin: number) => void;
   setCurrency: (currency: MarginCurrency) => void;
   setRate: (rate: number) => void;
   setLeverage: (leverage: number) => void;
-  setMark: (mark: number) => void;
   applyEntryPreset: (entry: number) => void;
 };
 
 export type LiquidationCalculator = {
+  form: UseFormReturn<CalculatorFormValues>;
   state: CalculatorState;
   actions: CalculatorActions;
   marginUSD: number;
@@ -54,133 +58,148 @@ export type LiquidationCalculator = {
   rows: LeverageRow[];
 };
 
-function nonNegative(value: number): number {
-  return Number.isFinite(value) ? Math.max(0, value) : 0;
+function toNumber(value: unknown): number {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  if (typeof value === "string") {
+    const parsed = Number.parseFloat(value);
+
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  return 0;
 }
 
 function clampLeverage(value: number): number {
-  if (!Number.isFinite(value)) {
-    return MIN_LEVERAGE;
-  }
-
   return Math.min(
     MAX_LEVERAGE,
     Math.max(MIN_LEVERAGE, Math.round(value)),
   );
 }
 
+function normalize(
+  values: Partial<CalculatorFormValues> | undefined,
+): CalculatorFormValues {
+  return {
+    dir: values?.dir === "short" ? "short" : "long",
+    entry: toNumber(values?.entry),
+    margin: toNumber(values?.margin),
+    currency: values?.currency === "IDR" ? "IDR" : "USD",
+    rate: toNumber(values?.rate),
+    leverage: clampLeverage(toNumber(values?.leverage)),
+    mark: toNumber(values?.mark),
+  };
+}
+
 export function useLiquidationCalculator(): LiquidationCalculator {
-  const [state, setState] = useState<CalculatorState>(INITIAL_STATE);
+  const form = useForm<CalculatorFormValues>({
+    resolver: zodResolver(calculatorSchema),
+    mode: "onChange",
+    defaultValues: INITIAL_STATE,
+  });
 
-  const setDir = useCallback((dir: Direction) => {
-    setState((current) => ({ ...current, dir }));
-  }, []);
+  const values = normalize(form.watch());
+  const parsed = calculatorSchema.safeParse(values);
+  const valid = parsed.success;
+  const state = parsed.success ? parsed.data : values;
 
-  const setEntry = useCallback((entry: number) => {
-    setState((current) => ({ ...current, entry: nonNegative(entry) }));
-  }, []);
+  const marginUSD = toMarginUSD(state.margin, state.currency, state.rate);
 
-  const setMargin = useCallback((margin: number) => {
-    setState((current) => ({ ...current, margin: nonNegative(margin) }));
-  }, []);
-
-  const setCurrency = useCallback((currency: MarginCurrency) => {
-    setState((current) => {
-      if (current.currency === currency) {
-        return current;
-      }
-
-      const usd = toMarginUSD(current.margin, current.currency, current.rate);
-      const margin =
-        currency === "IDR"
-          ? Math.round(usd * current.rate)
-          : Math.round(usd * 100) / 100;
-
-      return { ...current, currency, margin };
-    });
-  }, []);
-
-  const setRate = useCallback((rate: number) => {
-    setState((current) => ({ ...current, rate: nonNegative(rate) }));
-  }, []);
-
-  const setLeverage = useCallback((leverage: number) => {
-    setState((current) => ({
-      ...current,
-      leverage: clampLeverage(leverage),
-    }));
-  }, []);
-
-  const setMark = useCallback((mark: number) => {
-    setState((current) => ({ ...current, mark: nonNegative(mark) }));
-  }, []);
-
-  const applyEntryPreset = useCallback((entry: number) => {
-    setState((current) => ({ ...current, entry, mark: entry }));
-  }, []);
-
-  const actions = useMemo<CalculatorActions>(
-    () => ({
-      setDir,
-      setEntry,
-      setMargin,
-      setCurrency,
-      setRate,
-      setLeverage,
-      setMark,
-      applyEntryPreset,
-    }),
-    [
-      setDir,
-      setEntry,
-      setMargin,
-      setCurrency,
-      setRate,
-      setLeverage,
-      setMark,
-      applyEntryPreset,
-    ],
-  );
-
-  const marginUSD = toMarginUSD(
-    state.margin,
-    state.currency,
-    state.rate,
-  );
-  const valid = state.entry > 0 && marginUSD > 0;
-
-  const result = useMemo(() => {
-    if (!valid) {
-      return null;
-    }
-
-    return calc(
-      state.entry,
-      marginUSD,
-      state.leverage,
-      state.mark,
-      state.dir,
-    );
-  }, [valid, state.entry, marginUSD, state.leverage, state.mark, state.dir]);
+  const result = valid
+    ? calc(
+        state.entry,
+        marginUSD,
+        state.leverage,
+        state.mark,
+        state.dir,
+      )
+    : null;
 
   const distPct = result ? Math.abs(result.liqDist) : 0;
   const distUSD = result ? Math.abs(state.entry - result.liq) : 0;
-  const risk = useMemo(() => riskFor(distPct), [distPct]);
-
-  const rows = useMemo(
-    () =>
-      buildLeverageRows(
-        state.entry,
-        marginUSD,
-        state.dir,
-        state.leverage,
-      ),
-    [state.entry, marginUSD, state.dir, state.leverage],
+  const risk = riskFor(distPct);
+  const rows = buildLeverageRows(
+    state.entry,
+    marginUSD,
+    state.dir,
+    state.leverage,
   );
 
+  const setDir = (dir: Direction) => {
+    form.setValue("dir", dir, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const setMargin = (margin: number) => {
+    form.setValue("margin", margin, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const setCurrency = (currency: MarginCurrency) => {
+    const current = normalize(form.getValues());
+
+    if (current.currency === currency) {
+      return;
+    }
+
+    const usd = toMarginUSD(current.margin, current.currency, current.rate);
+    const margin =
+      currency === "IDR"
+        ? Math.round(usd * current.rate)
+        : Math.round(usd * 100) / 100;
+
+    form.setValue("currency", currency, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    form.setValue("margin", margin, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const setRate = (rate: number) => {
+    form.setValue("rate", rate, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const setLeverage = (leverage: number) => {
+    form.setValue("leverage", clampLeverage(leverage), {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const applyEntryPreset = (entry: number) => {
+    form.setValue("entry", entry, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    form.setValue("mark", entry, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
   return {
+    form,
     state,
-    actions,
+    actions: {
+      setDir,
+      setMargin,
+      setCurrency,
+      setRate,
+      setLeverage,
+      applyEntryPreset,
+    },
     marginUSD,
     valid,
     result,

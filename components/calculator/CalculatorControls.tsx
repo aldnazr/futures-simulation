@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
+import type {
+  UseFormRegisterReturn,
+  UseFormReturn,
+} from "react-hook-form";
 import { Button, Label, SegmentedControl } from "@/components/simulator/ui";
 import { cn } from "@/lib/cn";
 import {
@@ -13,11 +17,13 @@ import {
   type CalculatorState,
   type MarginCurrency,
 } from "@/lib/calculator/model";
+import type { CalculatorFormValues } from "@/lib/calculator/schema";
 import type { CalculatorActions } from "@/lib/calculator/useLiquidationCalculator";
 import { MAX_LEVERAGE, MIN_LEVERAGE } from "@/lib/sim/constants";
 import { fmtUSD } from "@/lib/sim/format";
 
 type CalculatorControlsProps = {
+  form: UseFormReturn<CalculatorFormValues>;
   state: CalculatorState;
   actions: CalculatorActions;
   marginUSD: number;
@@ -25,75 +31,68 @@ type CalculatorControlsProps = {
 
 type NumberFieldProps = {
   id: string;
-  value: number;
-  onChange: (value: number) => void;
+  registration: UseFormRegisterReturn;
+  error?: string;
   prefix: string;
   suffix: string;
   step?: number;
-  invalid?: boolean;
-  describedBy?: string;
+  hintId?: string;
 };
 
 function NumberField({
   id,
-  value,
-  onChange,
+  registration,
+  error,
   prefix,
   suffix,
   step,
-  invalid = false,
-  describedBy,
+  hintId,
 }: NumberFieldProps) {
-  const [draft, setDraft] = useState(() => (value > 0 ? String(value) : ""));
-  const [focused, setFocused] = useState(false);
-
-  useEffect(() => {
-    if (!focused) {
-      setDraft(value > 0 ? String(value) : "");
-    }
-  }, [value, focused]);
+  const errorId = `${id}-error`;
+  const describedBy =
+    [error ? errorId : null, hintId ?? null].filter(Boolean).join(" ") ||
+    undefined;
 
   return (
-    <div
-      className={cn(
-        "mt-1.5 flex items-stretch overflow-hidden rounded-lg border bg-surface-soft transition-colors focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-2 focus-within:ring-offset-canvas",
-        invalid
-          ? "border-error"
-          : "border-hairline-strong focus-within:border-link",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="flex items-center border-r border-hairline px-3 text-sm font-semibold text-ink-3"
+    <>
+      <div
+        className={cn(
+          "mt-1.5 flex items-stretch overflow-hidden rounded-lg border bg-surface-soft transition-colors focus-within:ring-2 focus-within:ring-focus focus-within:ring-offset-2 focus-within:ring-offset-canvas",
+          error
+            ? "border-error"
+            : "border-hairline-strong focus-within:border-link",
+        )}
       >
-        {prefix}
-      </span>
-      <input
-        id={id}
-        type="number"
-        inputMode="decimal"
-        min="0"
-        step={step}
-        value={draft}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onChange={(event) => {
-          const raw = event.target.value;
-          setDraft(raw);
-          const parsed = Number.parseFloat(raw);
-          onChange(Number.isFinite(parsed) ? parsed : 0);
-        }}
-        className="min-h-11 w-full min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-base font-semibold tabular-nums text-ink focus-visible:outline-none"
-      />
-      <span
-        aria-hidden="true"
-        className="flex items-center border-l border-hairline px-3 text-[11px] font-semibold uppercase tracking-wide text-ink-3"
-      >
-        {suffix}
-      </span>
-    </div>
+        <span
+          aria-hidden="true"
+          className="flex items-center border-r border-hairline px-3 text-sm font-semibold text-ink-3"
+        >
+          {prefix}
+        </span>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step={step}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          {...registration}
+          className="min-h-11 w-full min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-base font-semibold tabular-nums text-ink focus-visible:outline-none"
+        />
+        <span
+          aria-hidden="true"
+          className="flex items-center border-l border-hairline px-3 text-[11px] font-semibold uppercase tracking-wide text-ink-3"
+        >
+          {suffix}
+        </span>
+      </div>
+      {error ? (
+        <p id={errorId} className="mt-1.5 text-xs text-error">
+          {error}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -119,6 +118,7 @@ function idrPresetLabel(value: number): string {
 }
 
 export function CalculatorControls({
+  form,
   state,
   actions,
   marginUSD,
@@ -128,12 +128,11 @@ export function CalculatorControls({
   const rateId = useId();
   const leverageId = useId();
   const markId = useId();
-  const entryHintId = useId();
-  const marginHintId = useId();
   const markHintId = useId();
 
+  const { register, formState } = form;
+  const errors = formState.errors;
   const isIDR = state.currency === "IDR";
-  const marginInvalid = state.margin <= 0 || marginUSD <= 0;
   const equivalence =
     state.rate > 0
       ? isIDR
@@ -177,19 +176,12 @@ export function CalculatorControls({
           </div>
           <NumberField
             id={entryId}
-            value={state.entry}
-            onChange={actions.setEntry}
+            registration={register("entry", { valueAsNumber: true })}
+            error={errors.entry?.message}
             prefix="$"
             suffix="USD"
             step={100}
-            invalid={state.entry <= 0}
-            describedBy={state.entry <= 0 ? entryHintId : undefined}
           />
-          {state.entry <= 0 ? (
-            <p id={entryHintId} className="mt-1.5 text-xs text-error">
-              Harga entry harus lebih besar dari nol.
-            </p>
-          ) : null}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {ENTRY_PRESETS.map((value) => (
               <Button
@@ -219,21 +211,12 @@ export function CalculatorControls({
           </div>
           <NumberField
             id={marginId}
-            value={state.margin}
-            onChange={actions.setMargin}
+            registration={register("margin", { valueAsNumber: true })}
+            error={errors.margin?.message}
             prefix={isIDR ? "Rp" : "$"}
             suffix={isIDR ? "IDR" : "USDT"}
             step={isIDR ? 10000 : 10}
-            invalid={marginInvalid}
-            describedBy={marginInvalid ? marginHintId : undefined}
           />
-          {marginInvalid ? (
-            <p id={marginHintId} className="mt-1.5 text-xs text-error">
-              {isIDR && state.rate <= 0
-                ? "Isi kurs USD ke IDR lebih besar dari nol."
-                : "Modal margin harus lebih besar dari nol."}
-            </p>
-          ) : null}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {(isIDR ? IDR_MARGIN_PRESETS : USD_MARGIN_PRESETS).map((value) => (
               <Button
@@ -262,12 +245,11 @@ export function CalculatorControls({
               </div>
               <NumberField
                 id={rateId}
-                value={state.rate}
-                onChange={actions.setRate}
+                registration={register("rate", { valueAsNumber: true })}
+                error={errors.rate?.message}
                 prefix="1 USD ="
                 suffix="IDR"
                 step={50}
-                invalid={state.rate <= 0}
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {RATE_PRESETS.map((value) => (
@@ -342,12 +324,12 @@ export function CalculatorControls({
           </div>
           <NumberField
             id={markId}
-            value={state.mark}
-            onChange={actions.setMark}
+            registration={register("mark", { valueAsNumber: true })}
+            error={errors.mark?.message}
             prefix="$"
             suffix="USD"
             step={100}
-            describedBy={markHintId}
+            hintId={markHintId}
           />
           <p
             id={markHintId}
