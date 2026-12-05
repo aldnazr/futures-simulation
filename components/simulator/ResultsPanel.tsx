@@ -8,7 +8,6 @@ import { fmtPct, fmtQty, fmtSign, fmtUSD } from "@/lib/sim/format";
 import type { CalcResult, SimContext } from "@/lib/sim/types";
 import { stateTransition } from "./motion/motion-tokens";
 import { LedgerRow, Metric, TickerValue } from "./ui";
-import { PnlCurveChart } from "./PnlCurveChart";
 
 type ResultsPanelProps = {
   context: SimContext;
@@ -145,18 +144,6 @@ export function ResultsPanel({
             />
           </div>
         </div>
-      </div>
-
-      <div className="mt-6">
-        <h3 className="text-[15px] font-semibold text-ink">
-          Kurva PnL vs harga BTC
-        </h3>
-        <p className="mb-2 mt-0.5 text-[13.5px] leading-relaxed text-ink-3">
-          {context.active
-            ? "Kurva PnL untuk posisi aktifmu. Titik biru adalah harga live dari chart di atas dan bergerak mengikuti simulasi."
-            : "Kurva PnL untuk skenario dari harga awal sesi. Titik biru adalah harga live dari chart di atas dan bergerak mengikuti simulasi."}
-        </p>
-        <PnlCurveChart context={context} result={result} price={price} />
       </div>
     </section>
   );

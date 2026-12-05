@@ -4,7 +4,6 @@ import { AnimatePresence, m } from "motion/react";
 import { useSimulator } from "@/lib/sim/useSimulator";
 import { ConceptsSection } from "./ConceptsSection";
 import { FaqSection } from "./FaqSection";
-import { FooterNote } from "./FooterNote";
 import { FormulasSection } from "./FormulasSection";
 import { IntroHeader } from "./IntroHeader";
 import { LeverageTable } from "./LeverageTable";
@@ -16,8 +15,6 @@ import { MotionProvider } from "./motion/MotionProvider";
 import { OrderBook } from "./OrderBook";
 import { OrderPanel } from "./OrderPanel";
 import { ResultsPanel } from "./ResultsPanel";
-import { RiskWarning } from "./RiskWarning";
-import { ScenarioTable } from "./ScenarioTable";
 import { SimulationControls } from "./SimulationControls";
 import { ThemeProvider } from "./theme/ThemeProvider";
 
@@ -96,14 +93,10 @@ export function SimulatorPage() {
 
             <LongShortSection />
             <LeverageTable context={context} />
-            <ScenarioTable context={context} />
             <FormulasSection />
             <ConceptsSection />
             <FaqSection />
-            <RiskWarning />
           </main>
-
-          <FooterNote />
         </div>
       </MotionProvider>
     </ThemeProvider>
