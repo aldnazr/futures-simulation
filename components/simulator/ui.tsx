@@ -117,14 +117,14 @@ type ButtonProps = Omit<ComponentProps<typeof m.button>, "children"> & {
 };
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-link text-white hover:bg-link-deep",
+  primary: "bg-primary text-on-primary hover:bg-ink-2",
   secondary:
     "border border-hairline-strong bg-surface-soft text-ink hover:border-link",
   ghost: "text-ink-3 hover:text-ink",
   danger:
     "border border-error/55 bg-error/10 text-error hover:bg-error/20",
-  long: "bg-success text-white hover:bg-success-deep",
-  short: "bg-error text-white hover:bg-error-deep",
+  long: "bg-success text-canvas hover:bg-success-deep",
+  short: "bg-error text-canvas hover:bg-error-deep",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
@@ -197,7 +197,7 @@ export function IconButton({
 }
 
 type StatusProps = {
-  tone: Tone;
+  tone: Tone | "warning";
   children: ReactNode;
   className?: string;
 };
@@ -209,6 +209,7 @@ export function Status({ tone, children, className }: StatusProps) {
         "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold",
         tone === "positive" && "bg-success/12 text-success",
         tone === "negative" && "bg-error/12 text-error",
+        tone === "warning" && "bg-warning-soft text-warning-deep",
         tone === "neutral" && "bg-surface-3 text-ink-2",
         className,
       )}
@@ -265,7 +266,7 @@ export function SegmentedControl<T extends string | number>({
             onClick={() => onChange(option.value)}
             className={cn(
               "relative min-h-11 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors disabled:opacity-50",
-              active ? "text-white" : "text-ink-3 hover:text-ink",
+              active ? "text-canvas" : "text-ink-3 hover:text-ink",
             )}
           >
             {active ? (

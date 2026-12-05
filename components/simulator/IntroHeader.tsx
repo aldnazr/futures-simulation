@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { m } from "motion/react";
 import { ThemeToggle } from "./theme/ThemeToggle";
 
@@ -30,6 +31,13 @@ export function IntroHeader() {
         Long atau Short, lalu lihat profit atau loss kamu bergerak mengikuti
         chart, sampai kamu tutup posisi atau harga menyentuh likuidasi.
       </p>
+
+      <Link
+        href="/calculator"
+        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-hairline-strong bg-surface-soft px-4 text-sm font-semibold text-ink transition-colors hover:border-link"
+      >
+        Buka kalkulator likuidasi
+      </Link>
 
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-ink-3">
         {META.map((item) => (

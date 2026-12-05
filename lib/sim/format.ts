@@ -22,7 +22,7 @@ export function fmtSign(value: number, decimals?: number): string {
 }
 
 export function fmtPct(value: number): string {
-  return (value >= 0 ? "+" : "") + formatAbs(value, 2) + "%";
+  return (value >= 0 ? "+" : "-") + formatAbs(value, 2) + "%";
 }
 
 export function fmtInt(value: number): string {
