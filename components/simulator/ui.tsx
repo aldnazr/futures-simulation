@@ -106,7 +106,13 @@ export function Label({ htmlFor, children, className }: LabelProps) {
   );
 }
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "long" | "short";
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "long"
+  | "short";
 type ButtonSize = "sm" | "md" | "lg";
 
 type ButtonProps = Omit<ComponentProps<typeof m.button>, "children"> & {
@@ -121,8 +127,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   secondary:
     "border border-hairline-strong bg-surface-soft text-ink hover:border-link",
   ghost: "text-ink-3 hover:text-ink",
-  danger:
-    "border border-error/55 bg-error/10 text-error hover:bg-error/20",
+  danger: "border border-error/55 bg-error/10 text-error hover:bg-error/20",
   long: "bg-success text-canvas hover:bg-success-deep",
   short: "bg-error text-canvas hover:bg-error-deep",
 };
@@ -375,7 +380,7 @@ export function Metric({
       <div className="text-xs font-semibold text-ink-3">{label}</div>
       <div
         className={cn(
-          "mt-1 break-words font-mono text-lg font-bold leading-tight tabular-nums text-ink",
+          "mt-1 wrap-break-word font-mono text-lg font-bold leading-tight tabular-nums text-ink",
           tone === "positive" && "text-success",
           tone === "negative" && "text-error",
         )}
@@ -395,7 +400,11 @@ type AnimatedPanelProps = {
   className?: string;
 };
 
-export function AnimatedPanel({ show, children, className }: AnimatedPanelProps) {
+export function AnimatedPanel({
+  show,
+  children,
+  className,
+}: AnimatedPanelProps) {
   return (
     <AnimatePresence initial={false}>
       {show ? (
