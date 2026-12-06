@@ -4,8 +4,6 @@ import Link from "next/link";
 import { m } from "motion/react";
 import { ThemeToggle } from "./theme/ThemeToggle";
 
-const META = ["Sintetis", "Tanpa uang asli", "Data lokal"];
-
 export function IntroHeader() {
   return (
     <m.header
@@ -21,8 +19,7 @@ export function IntroHeader() {
       </div>
 
       <h1 className="mt-7 max-w-4xl text-display text-ink md:text-display-lg">
-        Simulasi Futures BTC:{" "}
-        <span className="text-success">Long</span> vs{" "}
+        Simulasi Futures BTC: <span className="text-success">Long</span> vs{" "}
         <span className="text-error">Short</span>
       </h1>
 
@@ -38,12 +35,6 @@ export function IntroHeader() {
       >
         Buka kalkulator likuidasi
       </Link>
-
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-ink-3">
-        {META.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
     </m.header>
   );
 }

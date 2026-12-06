@@ -12,7 +12,7 @@ export const MAX_MARGIN = 10000;
 export const MIN_LEVERAGE = 1;
 export const MAX_LEVERAGE = 125;
 
-export const INITIAL_PRICE = 95200;
+export const INITIAL_PRICE = 50000;
 export const PRICE_FLOOR = 1000;
 export const INITIAL_SEED = 0x5eed1234;
 export const INITIAL_BACKFILL_POINTS = 110;
@@ -39,7 +39,9 @@ export const TREND_OPTIONS: ReadonlyArray<{
 ];
 
 export const LEVERAGES = [1, 2, 3, 5, 10, 20, 25, 50, 75, 100, 125] as const;
-export const SCENARIO_MOVES = [-50, -25, -10, -5, -2, 2, 5, 10, 25, 50] as const;
+export const SCENARIO_MOVES = [
+  -50, -25, -10, -5, -2, 2, 5, 10, 25, 50,
+] as const;
 export const PCT_OPTIONS = [25, 50, 75, 100] as const;
 
 export const HISTORY_LIMIT = 420;

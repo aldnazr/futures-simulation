@@ -27,13 +27,13 @@ export type LeverageRow = {
   selected: boolean;
 };
 
-export const DEFAULT_RATE = 16500;
+export const DEFAULT_RATE = 18000;
 export const ENTRY_PRESETS = [51152, 53135, 60000, 97000] as const;
 export const USD_MARGIN_PRESETS = [100, 500, 1000, 5000] as const;
 export const IDR_MARGIN_PRESETS = [
-  500000, 1000000, 5000000, 10000000, 25000000,
+  500000, 1000000, 2000000, 5000000, 10000000, 25000000,
 ] as const;
-export const RATE_PRESETS = [16000, 16500, 17000] as const;
+export const RATE_PRESETS = [17000, 18000, 18300] as const;
 export const LEVERAGE_PRESETS = [2, 5, 10, 20, 25, 50, 75, 100] as const;
 
 const RISK_META: Record<RiskLevel, Omit<RiskMeta, "level">> = {
