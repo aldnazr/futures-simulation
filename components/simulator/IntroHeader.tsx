@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { m } from "motion/react";
+import { CalculatorIcon } from "./icons/CalculatorIcon";
 import { ThemeToggle } from "./theme/ThemeToggle";
 
 export function IntroHeader() {
@@ -31,8 +32,9 @@ export function IntroHeader() {
 
       <Link
         href="/calculator"
-        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-hairline-strong bg-surface-soft px-4 text-sm font-semibold text-ink transition-colors hover:border-link"
+        className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-hairline-strong bg-surface-soft px-4 text-sm font-semibold text-ink transition-colors hover:border-link"
       >
+        <CalculatorIcon />
         Buka kalkulator likuidasi
       </Link>
     </m.header>

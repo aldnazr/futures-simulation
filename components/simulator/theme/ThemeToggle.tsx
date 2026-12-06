@@ -72,8 +72,18 @@ const OPTIONS: ReadonlyArray<{
     ariaLabel: "Tema: ikuti sistem",
     icon: <SystemIcon />,
   },
-  { value: "light", label: "Terang", ariaLabel: "Tema: terang", icon: <SunIcon /> },
-  { value: "dark", label: "Gelap", ariaLabel: "Tema: gelap", icon: <MoonIcon /> },
+  {
+    value: "light",
+    label: "Terang",
+    ariaLabel: "Tema: terang",
+    icon: <SunIcon />,
+  },
+  {
+    value: "dark",
+    label: "Gelap",
+    ariaLabel: "Tema: gelap",
+    icon: <MoonIcon />,
+  },
 ];
 
 export function ThemeToggle() {
@@ -106,7 +116,7 @@ export function ThemeToggle() {
               aria-hidden="true"
               className="grid place-items-center"
               initial={false}
-              animate={{ rotate: active ? 0 : -12, opacity: active ? 1 : 0.7 }}
+              animate={{ opacity: active ? 1 : 0.7 }}
               transition={{ duration: 0.18 }}
             >
               {option.icon}
